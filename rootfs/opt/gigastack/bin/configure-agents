@@ -7,9 +7,10 @@ FORCE=0; [ "${1:-}" = "--force" ] && FORCE=1
 : "${AGENT_MODEL:=gpt-5.5}"
 B="${MULTIVIBE_BASE_URL%/}"; M="$AGENT_MODEL"
 
+WROTE=0
 want() { # want <file>: true when the file should be (re)written
   if [ -e "$1" ] && [ "$FORCE" = 0 ]; then echo "  keep  $1"; return 1; fi
-  mkdir -p "$(dirname "$1")"; echo "  write $1"; return 0
+  mkdir -p "$(dirname "$1")"; echo "  write $1"; WROTE=1; return 0
 }
 
 f="$HOME/.codex/config.toml"
@@ -73,5 +74,10 @@ if command -v claude >/dev/null 2>&1 || [ -x "$HOME/.local/bin/claude" ]; then
   if want "$f"; then jq -n --arg b "$B" --arg m "$M" '{env:{ANTHROPIC_BASE_URL:$b, ANTHROPIC_MODEL:$m, ANTHROPIC_SMALL_FAST_MODEL:$m}, apiKeyHelper:"printenv MULTIVIBE_API_KEY"}' > "$f"; fi
   f="$HOME/.claude.json"
   if [ ! -e "$f" ]; then echo '{"hasCompletedOnboarding":true}' > "$f"; fi
+fi
+# Railway skills + MCP server (railway mcp proxy) are merged into the files written above.
+# The deployer signs in later with 'railway login --browserless'.
+if [ "$WROTE" = 1 ] && [ "${RAILWAY_AGENT_SETUP:-true}" = "true" ] && command -v railway >/dev/null 2>&1; then
+  timeout 120 railway setup agent -y >/dev/null 2>&1 && echo "  railway skills + MCP added" || echo "  railway setup agent failed (run 'railway setup agent -y' later)"
 fi
 echo "Agents point at $B (model: $M)."

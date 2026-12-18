@@ -20,14 +20,6 @@ fi
 echo "Configuring agents for MultiVibe at $MULTIVIBE_BASE_URL"
 /opt/gigastack/bin/configure-agents || echo "configure-agents failed; run it again from the terminal."
 
-# Railway skills + MCP server (railway mcp proxy) for the agents that support them.
-# Runs once; the deployer signs in later with 'railway login --browserless'.
-marker="$HOME/.railway/.gigastack-agent-setup"
-if [ "${RAILWAY_AGENT_SETUP:-true}" = "true" ] && [ ! -e "$marker" ]; then
-  if timeout 120 railway setup agent -y; then mkdir -p "$(dirname "$marker")" && touch "$marker"
-  else echo "railway setup agent failed; it is retried on the next start."; fi
-fi
-
 exec ttyd --writable --debug 3 --port "${PORT:-7681}" \
   --credential "${TERMINAL_USER:-coder}:${TERMINAL_PASSWORD}" \
   --index /opt/gigastack/index.html \

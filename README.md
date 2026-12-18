@@ -32,7 +32,7 @@ Open-source CLI coding agents in one container, used from the browser, all preco
 | `AGENT_MODEL` | no | Default model id or alias every agent starts with (default `gpt-5.5`) |
 | `TERMINAL_USER` / `TERMINAL_PASSWORD` | password yes | Basic-auth login of the web terminal |
 | `INSTALL_CLAUDE_CODE` | no | `true` installs Claude Code on first start |
-| `RAILWAY_AGENT_SETUP` | no | `false` skips the one-time `railway setup agent` (default `true`) |
+| `RAILWAY_AGENT_SETUP` | no | `false` skips `railway setup agent`, which otherwise runs whenever agent settings are written (default `true`) |
 | `PORT` | no | Web terminal port (default 7681) |
 
 Everything you create lives under `/data` (home in `/data/home`, projects in `/data/workspace`); mount a volume there.
