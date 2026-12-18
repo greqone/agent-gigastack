@@ -15,7 +15,7 @@ console.log('T9 mv admin accounts no token', await st(M + '/admin/accounts'));
 if (process.env.E2E === '1') {
   const r = await fetch(MI + '/admin/accounts', { method: 'POST', headers: { Authorization: 'Bearer ' + AD, 'Content-Type': 'application/json' },
     body: JSON.stringify({ provider: 'openai-compatible', accessToken: 'mock-key', baseUrl: process.env.MOCK_URL, upstreamMode: 'responses' }) });
-  console.log('E1 add mock account', r.status);
+  console.log('E1 add mock account', r.status, r.status === 200 ? '' : (await r.text()).slice(0, 200));
   await new Promise(r => setTimeout(r, 5000));
   const TEST_B64 = Buffer.from(await (await fetch('https://raw.githubusercontent.com/greqone/agent-gigastack/main/test/agent-test.sh')).text()).toString('base64');
   const tok = (await (await fetch(A + '/token', { headers: { Authorization: b(U, P) } })).json()).token;
