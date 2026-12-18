@@ -25,7 +25,7 @@ COPY rootfs/ /
 # ttyd's own page plus a Termux-style extra-keys bar (Esc, Tab, Ctrl, arrows...)
 RUN ttyd -p 17681 -i lo true >/dev/null 2>&1 & pid=$! ; sleep 2 \
  ; curl -fsS --compressed http://127.0.0.1:17681/ -o /tmp/ttyd.html ; kill $pid \
- ; node -e 'const fs=require("fs");const h=fs.readFileSync("/tmp/ttyd.html","utf8");const k=fs.readFileSync("/opt/gigastack/extra-keys.html","utf8");if(!h.includes("</body>"))process.exit(1);fs.writeFileSync("/opt/gigastack/index.html",h.replace("</body>",k+"</body>"))' \
+ ; node -e 'const fs=require("fs");const h=fs.readFileSync("/tmp/ttyd.html","utf8");const k=fs.readFileSync("/opt/gigastack/extra-keys.html","utf8");if(!h.includes("</body>"))process.exit(1);fs.writeFileSync("/opt/gigastack/index.html",h.replace("<head>","<head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1,interactive-widget=resizes-content\">").replace("</body>",k+"</body>"))' \
  && rm /tmp/ttyd.html && test -s /opt/gigastack/index.html
 
 ENV HOME=/data/home \

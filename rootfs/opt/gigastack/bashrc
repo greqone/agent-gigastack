@@ -5,11 +5,14 @@ if [ -z "${GIGASTACK_BANNER_SHOWN:-}" ]; then
   export GIGASTACK_BANNER_SHOWN=1
   cat <<TXT
 
-  Agent Gigastack: codex, opencode, kilo, crush, qwen, cline, goose, aider$(command -v claude >/dev/null && echo ", claude")
-  All agents use MultiVibe at $MULTIVIBE_BASE_URL (model: $AGENT_MODEL).
-  Type 'agents' for a menu, or run any agent by name. Projects live in $WORKSPACE.
-  Reset agent settings to MultiVibe: configure-agents --force
-  Railway CLI + MCP for the agents: sign in once with 'railway login --browserless'
+  Agent Gigastack
+  agents: codex opencode kilo crush qwen
+          cline goose aider$(command -v claude >/dev/null && echo " claude")
+  gateway: $MULTIVIBE_BASE_URL
+  model:   $AGENT_MODEL
+  'agents' opens a menu. Projects: $WORKSPACE
+  'configure-agents --force' resets agent settings.
+  'railway login --browserless' enables Railway MCP.
 
 TXT
 fi
