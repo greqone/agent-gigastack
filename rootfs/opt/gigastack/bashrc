@@ -9,6 +9,7 @@ if [ -z "${GIGASTACK_BANNER_SHOWN:-}" ]; then
   All agents use MultiVibe at $MULTIVIBE_BASE_URL (model: $AGENT_MODEL).
   Type 'agents' for a menu, or run any agent by name. Projects live in $WORKSPACE.
   Reset agent settings to MultiVibe: configure-agents --force
+  Railway CLI + MCP for the agents: sign in once with 'railway login --browserless'
 
 TXT
 fi

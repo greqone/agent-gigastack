@@ -4,6 +4,7 @@ Open-source CLI coding agents in one container, used from the browser, all preco
 
 - **Web terminal**: [ttyd](https://github.com/tsl0922/ttyd) + tmux, behind HTTP Basic auth. A Termux-style key bar (Esc, Tab, Ctrl, Alt, arrows, PgUp/PgDn, Paste) makes it usable on a phone. The tmux session survives closing the tab.
 - **Agents**: Codex CLI, OpenCode, Kilo CLI, Crush, Qwen Code, Cline CLI, Goose and Aider. Claude Code is optional (see below).
+- **Railway CLI + MCP**: `railway` is installed and `railway setup agent` adds Railway's skills and MCP server to the agents that support them. Sign in with `railway login --browserless`; no token ships in the image.
 - **One gateway**: on every first start `configure-agents` writes each agent's settings so they all use MultiVibe's `/v1` endpoint with one key and one default model.
 
 ## Agents and licenses
@@ -31,6 +32,7 @@ Open-source CLI coding agents in one container, used from the browser, all preco
 | `AGENT_MODEL` | no | Default model id or alias every agent starts with (default `gpt-5.5`) |
 | `TERMINAL_USER` / `TERMINAL_PASSWORD` | password yes | Basic-auth login of the web terminal |
 | `INSTALL_CLAUDE_CODE` | no | `true` installs Claude Code on first start |
+| `RAILWAY_AGENT_SETUP` | no | `false` skips the one-time `railway setup agent` (default `true`) |
 | `PORT` | no | Web terminal port (default 7681) |
 
 Everything you create lives under `/data` (home in `/data/home`, projects in `/data/workspace`); mount a volume there.

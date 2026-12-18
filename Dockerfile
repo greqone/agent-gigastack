@@ -8,13 +8,13 @@ RUN apt-get update \
  && curl -fsSL -o /usr/local/bin/ttyd "https://github.com/tsl0922/ttyd/releases/download/${TTYD_VERSION}/ttyd.x86_64" \
  && chmod +x /usr/local/bin/ttyd
 
-# Agents distributed via npm (licenses: Apache-2.0, MIT, FSL-1.1-MIT for Crush)
-RUN npm install -g @openai/codex opencode-ai @kilocode/cli @qwen-code/qwen-code cline @charmland/crush \
+# Agents distributed via npm (licenses: Apache-2.0, MIT, FSL-1.1-MIT for Crush) + Railway CLI (MIT)
+RUN npm install -g @openai/codex opencode-ai @kilocode/cli @qwen-code/qwen-code cline @charmland/crush @railway/cli \
  && npm cache clean --force
 
 # Goose (Apache-2.0), official release binary
 RUN curl -fsSL https://github.com/block/goose/releases/download/stable/goose-x86_64-unknown-linux-gnu.tar.bz2 \
-  | tar -xj -C /usr/local/bin goose
+  | tar -xj -C /usr/local/bin ./goose
 
 # Aider (Apache-2.0) in its own Python via uv
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
