@@ -1,0 +1,33 @@
+<style>
+#gs-keys{position:fixed;left:0;right:0;bottom:0;height:44px;display:flex;gap:4px;padding:4px;box-sizing:border-box;background:#1e1e1e;border-top:1px solid #333;overflow-x:auto;z-index:1000;font-family:system-ui,sans-serif}
+#gs-keys button{flex:0 0 auto;min-width:42px;background:#2d2d2d;color:#ddd;border:1px solid #444;border-radius:6px;font-size:14px;padding:0 8px;touch-action:manipulation}
+#gs-keys button.on{background:#0a84ff;color:#fff;border-color:#0a84ff}
+#terminal-container{height:calc(100% - 44px)!important}
+</style>
+<div id="gs-keys"></div>
+<script>
+(function(){
+  var KEYS=[["Esc","\x1b"],["Tab","\t"],["Ctrl",null,"ctrl"],["Alt",null,"alt"],["\u2191","\x1b[A"],["\u2193","\x1b[B"],["\u2190","\x1b[D"],["\u2192","\x1b[C"],["Home","\x1b[H"],["End","\x1b[F"],["PgUp","\x1b[5~"],["PgDn","\x1b[6~"],["|","|"],["~","~"],["/","/"],["-","-"],["^C","\x03"],["^D","\x04"],["^B","\x02"],["Paste",null,"paste"]];
+  var mods={ctrl:false,alt:false},btn={},bar=document.getElementById('gs-keys');
+  function core(){return window.term&&window.term._core&&window.term._core.coreService}
+  function send(d){var c=core();if(c)c.triggerDataEvent(d,true)}
+  function setMod(m,v){mods[m]=v;btn[m].classList.toggle('on',v)}
+  KEYS.forEach(function(k){var b=document.createElement('button');b.textContent=k[0];if(k[2]&&k[2]!=='paste')btn[k[2]]=b;
+    b.addEventListener('mousedown',function(e){e.preventDefault()});
+    b.addEventListener('click',function(e){e.preventDefault();
+      if(k[2]==='ctrl'||k[2]==='alt'){setMod(k[2],!mods[k[2]]);}
+      else if(k[2]==='paste'){if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){if(t)send(t)});}
+      else{send((mods.alt?"\x1b":"")+k[1]);setMod('ctrl',false);setMod('alt',false);}
+      if(window.term)window.term.focus();});
+    bar.appendChild(b);});
+  var t=setInterval(function(){var c=core();if(!c)return;clearInterval(t);
+    var orig=c.triggerDataEvent.bind(c);
+    c.triggerDataEvent=function(d,u){
+      if((mods.ctrl||mods.alt)&&d&&d.length===1){var o=d;
+        if(mods.ctrl){var ch=d.toLowerCase().charCodeAt(0);if(ch>=97&&ch<=122)o=String.fromCharCode(ch-96);else if(d===' ')o='\x00';}
+        if(mods.alt)o='\x1b'+o;setMod('ctrl',false);setMod('alt',false);return orig(o,u);}
+      return orig(d,u);};
+    if(window.term.fit)window.term.fit();},200);
+  window.addEventListener('resize',function(){if(window.term&&window.term.fit)window.term.fit()});
+})();
+</script>

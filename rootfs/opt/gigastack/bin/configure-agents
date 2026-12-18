@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Writes MultiVibe settings for every bundled coding agent.
+# Existing files are kept unless --force is given, so your own edits survive restarts.
+set -euo pipefail
+FORCE=0; [ "${1:-}" = "--force" ] && FORCE=1
+: "${MULTIVIBE_BASE_URL:?MULTIVIBE_BASE_URL is not set}"
+: "${AGENT_MODEL:=gpt-5.5}"
+B="${MULTIVIBE_BASE_URL%/}"; M="$AGENT_MODEL"
+
+want() { # want <file>: true when the file should be (re)written
+  if [ -e "$1" ] && [ "$FORCE" = 0 ]; then echo "  keep  $1"; return 1; fi
+  mkdir -p "$(dirname "$1")"; echo "  write $1"; return 0
+}
+
+f="$HOME/.codex/config.toml"
+if want "$f"; then cat > "$f" <<TOML
+model = "$M"
+model_provider = "multivibe"
+
+[model_providers.multivibe]
+name = "MultiVibe"
+base_url = "$B/v1"
+env_key = "MULTIVIBE_API_KEY"
+wire_api = "responses"
+TOML
+fi
+
+opencode_json() { # schema url
+  jq -n --arg s "$1" --arg m "$M" '{"$schema":$s, model:("multivibe/"+$m),
+    provider:{multivibe:{npm:"@ai-sdk/openai-compatible", name:"MultiVibe",
+      options:{baseURL:"{env:MULTIVIBE_BASE_URL}/v1", apiKey:"{env:MULTIVIBE_API_KEY}"},
+      models:{($m):{name:$m}}}}}'
+}
+f="$HOME/.config/opencode/opencode.json"; if want "$f"; then opencode_json "https://opencode.ai/config.json" > "$f"; fi
+f="$HOME/.config/kilo/kilo.json";         if want "$f"; then opencode_json "https://app.kilo.ai/config.json" > "$f"; fi
+# kilo creates an empty kilo.jsonc on first run; it would shadow nothing, but keep one source of truth
+rm -f "$HOME/.config/kilo/kilo.jsonc" 2>/dev/null || true
+
+f="$HOME/.config/crush/crush.json"
+if want "$f"; then jq -n --arg m "$M" '{"$schema":"https://charm.land/crush.json",
+  providers:{multivibe:{name:"MultiVibe", type:"openai-compat", base_url:"$MULTIVIBE_BASE_URL/v1", api_key:"$MULTIVIBE_API_KEY",
+    models:[{id:$m, name:$m, context_window:200000, default_max_tokens:16000}]}},
+  models:{large:{model:$m, provider:"multivibe"}, small:{model:$m, provider:"multivibe"}}}' > "$f"; fi
+
+f="$HOME/.qwen/settings.json"
+if want "$f"; then jq -n --arg m "$M" '{security:{auth:{selectedType:"openai"}}, model:{name:$m}}' > "$f"; fi
+
+f="$HOME/.config/goose/config.yaml"
+if want "$f"; then cat > "$f" <<YAML
+GOOSE_PROVIDER: openai
+GOOSE_MODEL: "$M"
+OPENAI_HOST: "$B"
+OPENAI_BASE_PATH: v1/chat/completions
+YAML
+fi
+
+f="$HOME/.aider.conf.yml"
+if want "$f"; then cat > "$f" <<YAML
+model: "openai/$M"
+show-model-warnings: false
+check-update: false
+analytics-disable: true
+YAML
+fi
+
+f="$HOME/.cline/data/settings/providers.json"
+if want "$f"; then
+  (cd /tmp && cline auth -p openai -k "${MULTIVIBE_API_KEY:-}" -m "$M" -b "$B/v1" >/dev/null) || echo "  cline auth failed (run it again later)"
+fi
+
+if command -v claude >/dev/null 2>&1 || [ -x "$HOME/.local/bin/claude" ]; then
+  f="$HOME/.claude/settings.json"
+  if want "$f"; then jq -n --arg b "$B" --arg m "$M" '{env:{ANTHROPIC_BASE_URL:$b, ANTHROPIC_MODEL:$m, ANTHROPIC_SMALL_FAST_MODEL:$m}, apiKeyHelper:"printenv MULTIVIBE_API_KEY"}' > "$f"; fi
+  f="$HOME/.claude.json"
+  if [ ! -e "$f" ]; then echo '{"hasCompletedOnboarding":true}' > "$f"; fi
+fi
+echo "Agents point at $B (model: $M)."

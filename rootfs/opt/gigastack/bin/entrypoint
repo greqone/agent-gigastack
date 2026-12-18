@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if [ -z "${TERMINAL_PASSWORD:-}" ]; then echo "TERMINAL_PASSWORD is required" >&2; exit 1; fi
+: "${MULTIVIBE_BASE_URL:?MULTIVIBE_BASE_URL is required (e.g. http://multivibe.railway.internal:1455)}"
+export MULTIVIBE_BASE_URL="${MULTIVIBE_BASE_URL%/}" AGENT_MODEL="${AGENT_MODEL:-gpt-5.5}"
+export MULTIVIBE_API_KEY="${MULTIVIBE_API_KEY:-}"
+# Generic OpenAI-compatible variables, read by Qwen Code, Aider, Goose and most other tools.
+export OPENAI_BASE_URL="$MULTIVIBE_BASE_URL/v1" OPENAI_API_BASE="$MULTIVIBE_BASE_URL/v1"
+export OPENAI_API_KEY="$MULTIVIBE_API_KEY" OPENAI_MODEL="$AGENT_MODEL"
+export WORKSPACE="${WORKSPACE:-/data/workspace}"
+mkdir -p "$HOME" "$WORKSPACE"
+
+# Claude Code is not redistributed in this image: the deployer opts in and it is
+# installed from Anthropic's official installer into the persistent home directory.
+if [ "${INSTALL_CLAUDE_CODE:-false}" = "true" ] && [ ! -x "$HOME/.local/bin/claude" ]; then
+  echo "Installing Claude Code from https://claude.ai/install.sh ..."
+  curl -fsSL https://claude.ai/install.sh | bash || echo "Claude Code install failed; run 'curl -fsSL https://claude.ai/install.sh | bash' in the terminal."
+fi
+
+echo "Configuring agents for MultiVibe at $MULTIVIBE_BASE_URL"
+/opt/gigastack/bin/configure-agents || echo "configure-agents failed; run it again from the terminal."
+
+exec ttyd --writable --port "${PORT:-7681}" \
+  --credential "${TERMINAL_USER:-coder}:${TERMINAL_PASSWORD}" \
+  --index /opt/gigastack/index.html \
+  -t titleFixed="Agent Gigastack" -t fontSize="${TERMINAL_FONT_SIZE:-14}" \
+  /opt/gigastack/bin/session

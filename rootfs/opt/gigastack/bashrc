@@ -1,0 +1,14 @@
+[ -f /etc/bash.bashrc ] && . /etc/bash.bashrc
+[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"
+PS1='\[\e[36m\]\w\[\e[0m\] \$ '
+if [ -z "${GIGASTACK_BANNER_SHOWN:-}" ]; then
+  export GIGASTACK_BANNER_SHOWN=1
+  cat <<TXT
+
+  Agent Gigastack: codex, opencode, kilo, crush, qwen, cline, goose, aider$(command -v claude >/dev/null && echo ", claude")
+  All agents use MultiVibe at $MULTIVIBE_BASE_URL (model: $AGENT_MODEL).
+  Type 'agents' for a menu, or run any agent by name. Projects live in $WORKSPACE.
+  Reset agent settings to MultiVibe: configure-agents --force
+
+TXT
+fi

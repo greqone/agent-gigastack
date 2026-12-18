@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Menu: start a coding agent in its own tmux window.
+list=(
+  "codex|Codex CLI (OpenAI)"
+  "opencode|OpenCode"
+  "kilo|Kilo CLI"
+  "crush|Crush (Charm)"
+  "qwen|Qwen Code"
+  "cline|Cline CLI"
+  "goose|Goose (Block)"
+  "aider|Aider"
+  "claude|Claude Code (only if INSTALL_CLAUDE_CODE=true)"
+)
+echo "Pick an agent (it opens in a new tmux window; Ctrl-b n / p switches windows):"
+i=1; for e in "${list[@]}"; do printf "  %d) %-9s %s\n" "$i" "${e%%|*}" "${e#*|}"; i=$((i+1)); done
+read -rp "> " n
+[[ "$n" =~ ^[0-9]+$ ]] && (( n >= 1 && n <= ${#list[@]} )) || { echo "No agent picked."; exit 0; }
+cmd="${list[$((n-1))]%%|*}"
+command -v "$cmd" >/dev/null || { echo "$cmd is not installed."; exit 1; }
+if [ -n "${TMUX:-}" ]; then tmux new-window -n "$cmd" -c "$PWD" "$cmd; echo; read -rp '[$cmd exited] Enter closes this window '"; else exec "$cmd"; fi

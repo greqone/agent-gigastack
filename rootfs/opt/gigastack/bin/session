@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# One persistent tmux session: closing the browser tab keeps agents running.
+exec tmux -f /opt/gigastack/tmux.conf new-session -A -s main -c "${WORKSPACE:-/data/workspace}"
