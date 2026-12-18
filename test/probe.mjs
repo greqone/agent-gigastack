@@ -19,15 +19,17 @@ if (process.env.E2E === '1') {
   await new Promise(r => setTimeout(r, 5000));
   const TEST_B64 = Buffer.from(await (await fetch('https://raw.githubusercontent.com/greqone/agent-gigastack/main/test/agent-test.sh')).text()).toString('base64');
   const tok = (await (await fetch(A + '/token', { headers: { Authorization: b(U, P) } })).json()).token;
-  const ws = new WebSocket(A.replace('https', 'wss') + '/ws', ['tty']); ws.binaryType = 'arraybuffer';
-  let out = '', done = false;
+  const ws = new WebSocket(A.replace('https', 'wss') + '/ws', { protocols: ['tty'], headers: { Authorization: b(U, P) } }); ws.binaryType = 'arraybuffer';
+  let out = '', closed = false;
+  ws.onclose = (e) => { closed = true; console.log('E2 ws closed', e.code); };
+  ws.onerror = (e) => console.log('E2 ws error', e.message);
   ws.onopen = () => {
     ws.send(Buffer.from(JSON.stringify({ AuthToken: tok, columns: 200, rows: 60 })));
     setTimeout(() => ws.send(Buffer.from('0' + 'echo ' + TEST_B64 + ' | base64 -d > /tmp/t.sh && bash /tmp/t.sh 2>&1 | grep -E "^(RESULT|MCPCHECK|GS_DONE)"\r')), 3000);
   };
   ws.onmessage = (e) => { const s = Buffer.from(e.data).toString(); if (s[0] === '0') { out += s.slice(1); } };
   const t0 = Date.now();
-  while (!/GS_DONE\r?\n/.test(out.replace(/echo .*GS_DONE/, '')) && Date.now() - t0 < 900000) await new Promise(r => setTimeout(r, 2000));
+  while (!/GS_DONE\r?\n/.test(out.replace(/echo .*GS_DONE/, '')) && !closed && Date.now() - t0 < 900000) await new Promise(r => setTimeout(r, 2000));
   const clean = out.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\x1b[()][A-Z0-9]/g, '');
   for (const l of clean.split(/\r?\n/)) if (/^(RESULT|MCPCHECK) /.test(l.trim())) console.log('E2', l.trim());
   ws.close();
