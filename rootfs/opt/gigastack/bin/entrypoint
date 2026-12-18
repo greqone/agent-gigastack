@@ -28,7 +28,7 @@ if [ "${RAILWAY_AGENT_SETUP:-true}" = "true" ] && [ ! -e "$marker" ]; then
   else echo "railway setup agent failed; it is retried on the next start."; fi
 fi
 
-exec ttyd --writable --port "${PORT:-7681}" \
+exec ttyd --writable --debug 3 --port "${PORT:-7681}" \
   --credential "${TERMINAL_USER:-coder}:${TERMINAL_PASSWORD}" \
   --index /opt/gigastack/index.html \
   -t titleFixed="Agent Gigastack" -t fontSize="${TERMINAL_FONT_SIZE:-14}" \
